@@ -1,7 +1,8 @@
 {
-  "created_at": "",
-  "description": "",
-  "download_url": "",
+  "created_at": "2026-12-11T10:47:38",
+  "description": "## 1.0.0 (2026-12-11)\n\n### ✨ New Features\n\n* port NetMonster premium unlock + license bypass to 5.4.0/5.5.0 ([90bd587](https://github.com/bourbon-agent/netmonster-premium-patches/commit/90bd5874e19f2ff497d4c05ca9d5c8544e284d0d))",
+  "download_url": "https://github.com/bourbon-agent/netmonster-premium-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
   "signature_download_url": "",
-  "version": ""
+  "version": "1.0.0",
+  "public_key": "Qad/OJ9w+3L6+0UciuvaDMIxuNKScqao+kuAqBZf8/g="
 }
