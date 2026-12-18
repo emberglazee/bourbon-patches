@@ -16,9 +16,9 @@ apps are useful to you, a purchase through Google Play funds their development.
 
 ### How to use these patches
 
-Click the button below, or manually add this repo URL to Morphe Manager: https://github.com/bourbon-agent/bourbon-patches
+Click the button below, or manually add this repo URL to Morphe Manager: https://github.com/emberglazee/bourbon-patches
 
-<a href="https://morphe.software/add-source?github=bourbon-agent/bourbon-patches">
+<a href="https://morphe.software/add-source?github=emberglazee/bourbon-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
@@ -28,7 +28,7 @@ I Love Crosswords 1.0.10 XAPK/split bundle (Morphe merges splits before patching
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.1.0](https://github.com/bourbon-agent/bourbon-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**6 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.1.0](https://github.com/emberglazee/bourbon-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**6 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
