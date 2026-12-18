@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "patches": [
     {
       "name": "Bypass Play license check (NetMonster)",
-      "description": "Removes Google Play's PairIP license check so a re-signed NetMonster 5.0.x build runs instead of being blocked by the \"Get this app from Play\" screen. Without it, patched 5.0.0 / 5.0.1 open the Play Store on launch and close. No effect on 4.0.4, which has no such check.",
+      "description": "Bypasses the Google Play license check on NetMonster 5.0.x.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -66,7 +66,7 @@
     },
     {
       "name": "Free ad rewards (I Love Crosswords)",
-      "description": "Makes the rewarded-ad button always available and skips the ad video: each tap credits 25 tokens and 25 coins instantly (the real AdMob reward callback is invoked with null in place of the RewardItem) and refreshes both HUD counters. Requires Remove ads.",
+      "description": "Rewarded button grants 25 tokens and 25 coins per tap without a video.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -98,7 +98,7 @@
     },
     {
       "name": "Free coin & token packs (I Love Crosswords)",
-      "description": "Bypasses Google Play Billing in I Love Crosswords 1.0.10: tapping any pack button in the store credits the full pack instantly and repeatedly (coins: 300 / 1,000 / 2,500 / 5,500; tokens: 100 / 250 / 500 / 1,500) through the game's own purchase-success callback.",
+      "description": "Credits coin and token packs instantly without Play Billing.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -130,7 +130,7 @@
     },
     {
       "name": "Google Maps API key (NetMonster)",
-      "description": "Optional: write YOUR OWN Google Maps API key into the manifest. Builds tested so far (5.4.0/b287) render the map even after re-signing without any valid key, so leaving this empty changes nothing; it is here in case a future update tightens key enforcement.",
+      "description": "Optional: sets your own Google Maps API key in the manifest.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -202,7 +202,7 @@
     },
     {
       "name": "Remove ads (I Love Crosswords)",
-      "description": "Blocks every ad path in I Love Crosswords 1.0.10: AdMob interstitial and rewarded loads (Google Mobile Ads 25.4.0), the UMP consent flow, and Second Gear Games' cross-promo \"sggads\" house ads. No ad is loaded or shown; the rewarded-ad button is left disabled.",
+      "description": "Blocks AdMob, UMP consent, and Second Gear Games house ads.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -234,7 +234,7 @@
     },
     {
       "name": "Unlock premium (NetMonster)",
-      "description": "Unlocks NetMonster Premium — forces the Adapty entitlement collector to always report premium active, so real-time LTE/NR-NSA location calculation is unlocked, ads are removed, and the status shows Active without a subscription.",
+      "description": "Unlocks NetMonster Premium without a subscription.",
       "default": true,
       "category": null,
       "compatiblePackages": [

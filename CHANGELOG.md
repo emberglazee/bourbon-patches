@@ -1,3 +1,9 @@
+## 1.2.0 (2026-12-19)
+
+### ✨ New Features
+
+* skip already-patched anchors with a log line on re-patch and shorten patch descriptions ([7bc1e27](https://github.com/emberglazee/bourbon-patches/commit/7bc1e27268819ae08172198e2164d791714b616d))
+
 ## 1.1.1 (2026-12-18)
 
 ### 🐛 Bug Fixes
