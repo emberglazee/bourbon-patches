@@ -14,6 +14,13 @@ import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
+import patches.common.AnchorState
+import patches.common.PatchPass
+import patches.common.fieldRef
+import patches.common.isConst4
+import patches.common.logAlreadyPatched
+import patches.common.methodRef
+import patches.common.planPatchPass
 
 /*
  * NetMonster premium = an Adapty (server-validated) subscription. The whole app reads premium from a
@@ -31,8 +38,14 @@ import org.w3c.dom.Element
  * every release): the collector is identified purely by STABLE Adapty API names — the only `emit` method
  * whose body calls BOTH `AdaptyProfile$Subscription.isActive()` and `.isInGracePeriod()`. We then inject
  * `const/4 <reg>, 0x1` on the register feeding the single `Boolean.valueOf(Z)` in that method.
+ *
+ * Re-patch safety: every injection site is checked for its exact post-patch instructions before being
+ * touched again. A patched APK fed through another round logs which anchors were already patched and
+ * skips them instead of stacking duplicate const/sget/get-date instructions.
  */
 private const val SUBSCRIPTION = "Lcom/adapty/models/AdaptyProfile\$Subscription;"
+private const val UNLOCK_PATCH_NAME = "Unlock premium (NetMonster)"
+private const val MAPS_KEY_PATCH_NAME = "Google Maps API key (NetMonster)"
 
 /**
  * The settings "NetMonster Premium" card does NOT read the premium boolean patched above. It renders
@@ -103,10 +116,8 @@ internal val premiumEmitFingerprint = Fingerprint(
  */
 @Suppress("unused")
 val netmonsterMapsKeyPatch = patch(
-    name = "Google Maps API key (NetMonster)",
-    description = "Optional: write YOUR OWN Google Maps API key into the manifest. Builds tested so far " +
-        "(5.4.0/b287) render the map even after re-signing without any valid key, so leaving this empty " +
-        "changes nothing; it is here in case a future update tightens key enforcement.",
+    name = MAPS_KEY_PATCH_NAME,
+    description = "Optional: sets your own Google Maps API key in the manifest.",
 ) {
     compatibleWith(COMPATIBILITY_NETMONSTER)
 
@@ -124,25 +135,30 @@ val netmonsterMapsKeyPatch = patch(
         val key = mapsApiKey?.takeIf { it.isNotBlank() } ?: return@finalize
         document("AndroidManifest.xml").use { doc ->
             val metas = doc.getElementsByTagName("meta-data")
-            var replaced = false
+            var found = false
             for (i in 0 until metas.length) {
                 val el = metas.item(i) as Element
                 if (el.getAttribute("android:name") == "com.google.android.geo.API_KEY") {
+                    found = true
+                    if (el.getAttribute("android:value") == key) {
+                        logAlreadyPatched(
+                            MAPS_KEY_PATCH_NAME,
+                            "AndroidManifest.xml com.google.android.geo.API_KEY already equals the supplied key",
+                        )
+                        return@use
+                    }
                     el.setAttribute("android:value", key)
-                    replaced = true
                 }
             }
-            check(replaced) { "NetMonster: com.google.android.geo.API_KEY meta-data not found" }
+            check(found) { "NetMonster: com.google.android.geo.API_KEY meta-data not found" }
         }
     }
 }
 
 @Suppress("unused")
 val unlockPremiumPatch = patch(
-    name = "Unlock premium (NetMonster)",
-    description = "Unlocks NetMonster Premium — forces the Adapty entitlement collector to always report " +
-        "premium active, so real-time LTE/NR-NSA location calculation is unlocked, ads are removed, and " +
-        "the status shows Active without a subscription.",
+    name = UNLOCK_PATCH_NAME,
+    description = "Unlocks NetMonster Premium without a subscription.",
 ) {
     compatibleWith(COMPATIBILITY_NETMONSTER)
     // Optional map-key fix (no-op unless the user supplies -O maps-api-key=… / fills the field in Manager).
@@ -159,7 +175,13 @@ val unlockPremiumPatch = patch(
         }
         check(valueOfIdx >= 0) { "NetMonster: Boolean.valueOf(Z) in premium emit() not found" }
         val reg = (emitInsns[valueOfIdx] as Instruction35c).registerC
-        emit.addInstructions(valueOfIdx, "const/4 v$reg, 0x1")
+        // Post-patch shape: the patch inserted a second `const/4 v$reg, 0x1` directly before valueOf,
+        // so an already-patched emit now has two consecutive matching consts (stock has at most the
+        // branch's own const, on 5.4/5.5 exactly one).
+        val emitConstPatched = valueOfIdx >= 2 &&
+            isConst4(emitInsns[valueOfIdx - 1], 1, reg) &&
+            isConst4(emitInsns[valueOfIdx - 2], 1, reg)
+        val emitConstAnchor = if (emitConstPatched) AnchorState.ALREADY_PATCHED else AnchorState.STOCK
 
         // (2) THE effective fix: set the premium StateFlow's VALUE true at the repo constructor's end.
         // emit only runs on an Adapty profile delivery (never on a re-signed / no-account build), so
@@ -193,6 +215,8 @@ val unlockPremiumPatch = patch(
             r != null && r.definingClass == msfType && r.returnType == "V" &&
                 r.parameterTypes.size == 1 && r.parameterTypes[0] == "Ljava/lang/Object;"
         }
+        var setterPatched = true
+        var setterSnippet: String? = null
         if (setterCallIdx >= 0) {
             val setterInsn = setterInsns[setterCallIdx]
             // 2-arg invoke-virtual is format 35c (FiveRegisterInstruction): operands order (receiver,
@@ -208,10 +232,13 @@ val unlockPremiumPatch = patch(
             }
             val locals = (emit.implementation?.registerCount ?: 0) - emit.parameterTypes.size - 1
             val argName = if (argReg < locals) "v$argReg" else "p${argReg - locals}"
-            emit.addInstructions(
-                setterCallIdx,
-                "sget-object $argName, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;",
-            )
+            setterSnippet = "sget-object $argName, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;"
+            // Post-patch shape: our sget-object TRUE sits immediately before the setter call.
+            val previous = setterInsns.getOrNull(setterCallIdx - 1)
+            val previousField = previous?.fieldRef()
+            setterPatched = previous != null && previous.opcode == Opcode.SGET_OBJECT &&
+                previousField != null && previousField.definingClass == "Ljava/lang/Boolean;" &&
+                previousField.name == "TRUE" && previousField.type == "Ljava/lang/Boolean;"
         }
         val premiumField = emitInsns
             .mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference }
@@ -248,21 +275,32 @@ val unlockPremiumPatch = patch(
         }
         val flagIdx = flagIndices[0]
         val flagReg = (ctorInsns[flagIdx] as TwoRegisterInstruction).registerA
+        // Post-patch shape: `const/4 v$flagReg, 0x1` immediately after the flag read.
+        val flagPatched = ctorInsns.getOrNull(flagIdx + 1)?.let { isConst4(it, 1, flagReg) } == true
+        val flagAnchor = if (flagPatched) AnchorState.ALREADY_PATCHED else AnchorState.STOCK
 
         // (2 cont.) belt-and-braces: also set the premium StateFlow value true at the ctor's return
         // (covers the window before the flavor branch runs). retIdx > flagIdx, so inject here first.
         val retIdx = ctorInsns.indexOfLast { it.opcode == Opcode.RETURN_VOID }
         check(retIdx >= 0) { "NetMonster: repo constructor return-void not found" }
-        ctor.addInstructions(
-            retIdx,
-            """
-                iget-object v0, p0, $repoType->${premiumField.name}:$msfType
-                sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
-                invoke-virtual {v0, v1}, $msfType->$setValue(Ljava/lang/Object;)V
-            """.trimIndent(),
-        )
-        // The flavor-flag flip itself (flagIdx is unaffected by the return-site insertion above).
-        ctor.addInstructions(flagIdx + 1, "const/4 v$flagReg, 0x1")
+        // Post-patch shape: the 3 injected instructions sit immediately before the final return-void.
+        val returnPatched = if (retIdx >= 3) {
+            val readField = ctorInsns[retIdx - 3].fieldRef()
+            val trueField = ctorInsns[retIdx - 2].fieldRef()
+            val setterCall = ctorInsns[retIdx - 1].methodRef()
+            ctorInsns[retIdx - 3].opcode == Opcode.IGET_OBJECT &&
+                readField != null && readField.definingClass == repoType &&
+                readField.name == premiumField.name && readField.type == msfType &&
+                ctorInsns[retIdx - 2].opcode == Opcode.SGET_OBJECT &&
+                trueField != null && trueField.definingClass == "Ljava/lang/Boolean;" &&
+                trueField.name == "TRUE" && trueField.type == "Ljava/lang/Boolean;" &&
+                setterCall != null && setterCall.definingClass == msfType &&
+                setterCall.name == setValue && setterCall.returnType == "V" &&
+                setterCall.parameterTypes == listOf("Ljava/lang/Object;")
+        } else {
+            false
+        }
+        val returnAnchor = if (returnPatched) AnchorState.ALREADY_PATCHED else AnchorState.STOCK
 
         // (4) THE PREMIUM CARD: force a future expiry date so the settings card renders as owned.
         // The card branches on this date being null (null → PURCHASE button, non-null → "Active till …"),
@@ -272,7 +310,48 @@ val unlockPremiumPatch = patch(
         // exactly one method (e.g. a future release, or the 4.0.x card), the patch leaves it untouched
         // rather than failing the whole run.
         val card = runCatching { premiumCardFingerprint.methodOrNull }.getOrNull()
-        if (card != null) {
+        val cardPatched = card?.instructions?.firstOrNull()?.let { first ->
+            val ref = first.methodRef()
+            ref != null && ref.definingClass == "Ljava/time/OffsetDateTime;" && ref.name == "now" &&
+                ref.parameterTypes.isEmpty() && ref.returnType == "Ljava/time/OffsetDateTime;"
+        } == true
+        val cardAnchor = card?.let {
+            "premium card expiry" to if (cardPatched) AnchorState.ALREADY_PATCHED else AnchorState.STOCK
+        }
+
+        val anchors = linkedMapOf("emit valueOf const" to emitConstAnchor)
+        if (setterCallIdx >= 0) {
+            anchors["emit setter TRUE"] = if (setterPatched) AnchorState.ALREADY_PATCHED else AnchorState.STOCK
+        }
+        anchors["repo ctor return-site TRUE"] = returnAnchor
+        anchors["repo ctor paid-flavor flag"] = flagAnchor
+        cardAnchor?.let { anchors[it.first] = it.second }
+
+        if (planPatchPass(UNLOCK_PATCH_NAME, anchors) == PatchPass.ALREADY_APPLIED) return@execute
+
+        // Apply only anchors that are still stock, picking an order that keeps indices valid:
+        // emit setter insertion is after valueOf, so apply it first; ctor return-site insertion is
+        // after flagIdx, so apply it before the flag flip.
+        if (!setterPatched && setterSnippet != null) {
+            emit.addInstructions(setterCallIdx, setterSnippet)
+        }
+        if (emitConstAnchor == AnchorState.STOCK) {
+            emit.addInstructions(valueOfIdx, "const/4 v$reg, 0x1")
+        }
+        if (returnAnchor == AnchorState.STOCK) {
+            ctor.addInstructions(
+                retIdx,
+                """
+                    iget-object v0, p0, $repoType->${premiumField.name}:$msfType
+                    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+                    invoke-virtual {v0, v1}, $msfType->$setValue(Ljava/lang/Object;)V
+                """.trimIndent(),
+            )
+        }
+        if (flagAnchor == AnchorState.STOCK) {
+            ctor.addInstructions(flagIdx + 1, "const/4 v$flagReg, 0x1")
+        }
+        if (card != null && cardAnchor?.second == AnchorState.STOCK) {
             // Need three contiguous scratch registers for the long argument, and p0 must be writable.
             val scratch = (card.implementation?.registerCount ?: 0) - card.parameterTypes.size
             card.addInstructions(

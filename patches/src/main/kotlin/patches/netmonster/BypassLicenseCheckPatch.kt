@@ -3,6 +3,10 @@ package patches.netmonster
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.patch
+import patches.common.AnchorState
+import patches.common.PatchPass
+import patches.common.planPatchPass
+import patches.common.startsWithReturnVoid
 
 /*
  * NetMonster 5.0.x is shipped wrapped in Google Play's PairIP automatic integrity/licensing protection
@@ -27,14 +31,13 @@ import app.morphe.patcher.patch.patch
  * code). The class is looked up optionally so this patch is a no-op on 4.0.4, where PairIP is absent and
  * a mandatory fingerprint would abort the whole patch.
  */
+private const val PATCH_NAME = "Bypass Play license check (NetMonster)"
 private const val PAIRIP_LICENSE_CLIENT = "Lcom/pairip/licensecheck/LicenseClient;"
 
 @Suppress("unused")
 val bypassPlayLicenseCheckPatch = patch(
-    name = "Bypass Play license check (NetMonster)",
-    description = "Removes Google Play's PairIP license check so a re-signed NetMonster 5.0.x build runs " +
-        "instead of being blocked by the \"Get this app from Play\" screen. Without it, patched 5.0.0 / " +
-        "5.0.1 open the Play Store on launch and close. No effect on 4.0.4, which has no such check.",
+    name = PATCH_NAME,
+    description = "Bypasses the Google Play license check on NetMonster 5.0.x.",
 ) {
     compatibleWith(COMPATIBILITY_NETMONSTER)
 
@@ -53,7 +56,23 @@ val bypassPlayLicenseCheckPatch = patch(
             "NetMonster: PairIP license UI methods not found in $PAIRIP_LICENSE_CLIENT"
         }
 
-        paywall.addInstructions(0, "return-void")
-        errorDialog.addInstructions(0, "return-void")
+        val paywallPatched = paywall.startsWithReturnVoid()
+        val errorDialogPatched = errorDialog.startsWithReturnVoid()
+        val anchors = linkedMapOf(
+            "LicenseClient.startPaywallActivity" to if (paywallPatched) {
+                AnchorState.ALREADY_PATCHED
+            } else {
+                AnchorState.STOCK
+            },
+            "LicenseClient.startErrorDialogActivity" to if (errorDialogPatched) {
+                AnchorState.ALREADY_PATCHED
+            } else {
+                AnchorState.STOCK
+            },
+        )
+        if (planPatchPass(PATCH_NAME, anchors) == PatchPass.ALREADY_APPLIED) return@execute
+
+        if (!paywallPatched) paywall.addInstructions(0, "return-void")
+        if (!errorDialogPatched) errorDialog.addInstructions(0, "return-void")
     }
 }

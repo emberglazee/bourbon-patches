@@ -101,6 +101,14 @@ and resource table are left stock.
   dialog): coins 300 / 1,000 / 2,500 / 5,500 and tokens 100 / 250 / 500 / 1,500. No Play Billing
   window opens.
 
+### Re-patching an already patched APK
+
+Every patch checks its exact post-patch bytecode markers before editing. If the input APK already
+carries a patch — for example a second round on an APK produced by an earlier pass, or the standalone
+no-ads build — that patch logs `<patch>: already patched - exact post-patch pattern found at …;
+skipping` and makes no further changes instead of failing on the missing stock anchors. Partially
+patched inputs keep the applied anchors and only apply the remaining ones.
+
 ## 🔧 Updating for a new release
 
 ### NetMonster
