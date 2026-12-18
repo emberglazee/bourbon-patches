@@ -1,6 +1,18 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0** (`main`) · **3 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.1.0** (`main`) · **6 patches** across **2 apps** · back to [README](README.md)
+
+---
+
+## I Love Crosswords (com.sgg.mega)
+
+**Supported versions:** `1.0.10`
+
+| Patch | Details |
+|---|---|
+| **Free ad rewards (I Love Crosswords)** | Makes the rewarded-ad button always available and skips the ad video: each tap credits 25 tokens and 25 coins instantly (the real AdMob reward callback is invoked with null in place of the RewardItem) and refreshes both HUD counters. Requires Remove ads. |
+| **Free coin &amp; token packs (I Love Crosswords)** | Bypasses Google Play Billing in I Love Crosswords 1.0.10: tapping any pack button in the store credits the full pack instantly and repeatedly (coins: 300 / 1,000 / 2,500 / 5,500; tokens: 100 / 250 / 500 / 1,500) through the game's own purchase-success callback. |
+| **Remove ads (I Love Crosswords)** | Blocks every ad path in I Love Crosswords 1.0.10: AdMob interstitial and rewarded loads (Google Mobile Ads 25.4.0), the UMP consent flow, and Second Gear Games' cross-promo "sggads" house ads. No ad is loaded or shown; the rewarded-ad button is left disabled. |
 
 ---
 

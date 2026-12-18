@@ -1,5 +1,5 @@
-## 1.0.0 (2026-12-11)
+## 1.1.0 (2026-12-18)
 
 ### ✨ New Features
 
-* port NetMonster premium unlock + license bypass to 5.4.0/5.5.0 ([90bd587](https://github.com/bourbon-agent/netmonster-premium-patches/commit/90bd5874e19f2ff497d4c05ca9d5c8544e284d0d))
+* add I Love Crosswords patches: remove ads, free ad rewards, free coin and token packs ([c0aa108](https://github.com/bourbon-agent/bourbon-patches/commit/c0aa108bb40bbcc9d907bbdbdf7ff08bb298980b))

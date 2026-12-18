@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "patches": [
     {
       "name": "Bypass Play license check (NetMonster)",
@@ -55,6 +55,70 @@
             {
               "version": "5.5.0",
               "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Free ad rewards (I Love Crosswords)",
+      "description": "Makes the rewarded-ad button always available and skips the ad video: each tap credits 25 tokens and 25 coins instantly (the real AdMob reward callback is invoked with null in place of the RewardItem) and refreshes both HUD counters. Requires Remove ads.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.sgg.mega",
+          "name": "I Love Crosswords",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#7E57C2",
+          "signatures": [],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.10",
+              "versionCodes": {
+                "ARM64_V8A": 10,
+                "ARMEABI_V7A": 10,
+                "X86_64": 10,
+                "X86": 10
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Free coin & token packs (I Love Crosswords)",
+      "description": "Bypasses Google Play Billing in I Love Crosswords 1.0.10: tapping any pack button in the store credits the full pack instantly and repeatedly (coins: 300 / 1,000 / 2,500 / 5,500; tokens: 100 / 250 / 500 / 1,500) through the game's own purchase-success callback.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.sgg.mega",
+          "name": "I Love Crosswords",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#7E57C2",
+          "signatures": [],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.10",
+              "versionCodes": {
+                "ARM64_V8A": 10,
+                "ARMEABI_V7A": 10,
+                "X86_64": 10,
+                "X86": 10
+              },
               "isExperimental": false,
               "minSdk": 32,
               "description": null
@@ -135,6 +199,38 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Remove ads (I Love Crosswords)",
+      "description": "Blocks every ad path in I Love Crosswords 1.0.10: AdMob interstitial and rewarded loads (Google Mobile Ads 25.4.0), the UMP consent flow, and Second Gear Games' cross-promo \"sggads\" house ads. No ad is loaded or shown; the rewarded-ad button is left disabled.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.sgg.mega",
+          "name": "I Love Crosswords",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": "#7E57C2",
+          "signatures": [],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.10",
+              "versionCodes": {
+                "ARM64_V8A": 10,
+                "ARMEABI_V7A": 10,
+                "X86_64": 10,
+                "X86": 10
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Unlock premium (NetMonster)",

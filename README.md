@@ -28,6 +28,12 @@ I Love Crosswords 1.0.10 XAPK/split bundle (Morphe merges splits before patching
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
+> **[v1.1.0](https://github.com/bourbon-agent/bourbon-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**6 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**I Love Crosswords**](PATCHES.md#i-love-crosswords-comsggmega) | 3 | `1.0.10` | [`com.sgg.mega`](https://play.google.com/store/apps/details?id=com.sgg.mega) |
+| 2 | [**NetMonster**](PATCHES.md#netmonster-czmroczisnetmonster) | 3 | `4.0.4`, `5.0.0`, `5.0.1`, `experimental 5.3.1`, `5.4.0`, `5.5.0` | [`cz.mroczis.netmonster`](https://play.google.com/store/apps/details?id=cz.mroczis.netmonster) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally
