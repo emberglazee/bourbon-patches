@@ -14,12 +14,12 @@ group = "bourbon.patches"
 
 patches {
     about {
-        name = "NetMonster Premium Patches"
-        description = "Unlocks NetMonster Premium (ad-free UI, band locking, coverage maps, exports) and bypasses the third-party license-check dialogs; optional Google Maps API key override"
-        source = "https://github.com/bourbon-agent/netmonster-premium-patches.git"
+        name = "Bourbon Patches"
+        description = "NetMonster: unlock Premium, bypass the Play license check, optional Maps API key. I Love Crosswords: remove ads, free ad rewards, free coin & token packs"
+        source = "https://github.com/bourbon-agent/bourbon-patches.git"
         author = "bourbon-agent"
-        contact = "https://github.com/bourbon-agent/netmonster-premium-patches/issues"
-        website = "https://github.com/bourbon-agent/netmonster-premium-patches"
+        contact = "https://github.com/bourbon-agent/bourbon-patches/issues"
+        website = "https://github.com/bourbon-agent/bourbon-patches"
         license = "GPLv3"
     }
 }

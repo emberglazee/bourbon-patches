@@ -1,4 +1,4 @@
-rootProject.name = "netmonster-premium-patches"
+rootProject.name = "bourbon-patches"
 
 pluginManagement {
     repositories {

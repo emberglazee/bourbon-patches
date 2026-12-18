@@ -1,41 +1,47 @@
-# 🧩 NetMonster Premium Patches
+# 🧩 Bourbon Patches
 
-Morphe patch bundle for [NetMonster](https://www.netmonster.cz) (`cz.mroczis.netmonster`).
-Unlocks NetMonster Premium — ad-free interface, unlimited band locking, real-time tower
-location, coverage databases and exports — client-side. No Adapty account is created and no
-subscription is ever registered.
+Community Morphe patch bundle for two Android apps:
 
-Unofficial community bundle; not affiliated with NetMonster or Adapty. If the app is useful to
-you, a premium purchase through Google Play funds its development.
+- **[NetMonster](https://www.netmonster.cz)** (`cz.mroczis.netmonster`) — unlocks NetMonster Premium
+  (ad-free interface, unlimited band locking, real-time tower location, coverage databases and
+  exports) client-side, bypasses the Play/PairIP license check, and offers an optional Google Maps
+  API key override. No Adapty account is created and no subscription is ever registered.
+- **I Love Crosswords** (`com.sgg.mega`, Second Gear Games) — removes every ad path (AdMob
+  interstitial + rewarded, UMP consent, SGG cross-promo house ads), turns the rewarded-ad button
+  into an instant free coin + token grant, and rewires the coin/token pack purchase to credit the
+  full pack instantly without Google Play Billing.
+
+Unofficial community bundle; not affiliated with NetMonster, Adapty, or Second Gear Games. If these
+apps are useful to you, a purchase through Google Play funds their development.
 
 ### How to use these patches
 
-Click the button below, or manually add this repo url to Morphe Manager: https://github.com/bourbon-agent/netmonster-premium-patches
+Click the button below, or manually add this repo URL to Morphe Manager: https://github.com/bourbon-agent/bourbon-patches
 
-<a href="https://morphe.software/add-source?github=bourbon-agent/netmonster-premium-patches">
+<a href="https://morphe.software/add-source?github=bourbon-agent/bourbon-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
+
+Supported inputs are the stock Play packages: a NetMonster APK/split bundle (4.0.4–5.5.0) or the
+I Love Crosswords 1.0.10 XAPK/split bundle (Morphe merges splits before patching).
 
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.0.0](https://github.com/bourbon-agent/netmonster-premium-patches/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
-
-| # | App | Patches | Version | Package |
-|---|---|---|---|---|
-| 1 | [**NetMonster**](PATCHES.md#netmonster-czmroczisnetmonster) | 3 | `4.0.4`, `5.0.0`, `5.0.1`, `experimental 5.3.1`, `5.4.0`, `5.5.0` | [`cz.mroczis.netmonster`](https://play.google.com/store/apps/details?id=cz.mroczis.netmonster) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally
 
 - Run `./gradlew buildAndroid`
-- The built patches .mpp file is found in `patches/build/libs/patches-*.mpp`
-- Patch the mpp file using [Morphe-Desktop](https://github.com/MorpheApp/morphe-desktop)
+- The built patches `.mpp` file is found in `patches/build/libs/patches-*.mpp`
+- Patch the `.mpp` file using [Morphe-Desktop](https://github.com/MorpheApp/morphe-desktop)
   like any other patch bundle.
 
 See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation) for more information.
 
 ## 📱 Supported app versions
+
+### NetMonster (`cz.mroczis.netmonster`)
 
 | NetMonster version | Status |
 |---|---|
@@ -44,10 +50,18 @@ See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation
 | 5.3.1 (build 286) | Experimental — all fingerprints match the disassembly, no device run |
 | 4.0.4 / 5.0.0 / 5.0.1 | Inherited from the upstream-tested range (see Credits); not run against these in this port |
 
-Newer Play builds are only patchable once an `AppTarget` exists for their versionCode; Manager
+### I Love Crosswords (`com.sgg.mega`)
+
+| I Love Crosswords version | Status |
+|---|---|
+| 1.0.10 (versionCode 10) | Patched with Morphe Desktop on the stock Play XAPK (all 3 patches apply, dex diff verified); the same bytecode edits were installed on device and field-tested — ads removed, instant rewards, free packs confirmed |
+
+Newer Play builds are only patchable once an `AppTarget` exists for their version; Manager
 will recommend a supported version until then. See *Updating* below, or open an issue.
 
 ## 🧠 What the patches do
+
+### NetMonster (3 patches)
 
 - **Unlock premium** rewrites three bytecode sites inside the bundled Adapty SDK and license
   repository so the premium entitlement reads TRUE at every write path (including the null-path
@@ -61,7 +75,29 @@ will recommend a supported version until then. See *Updating* below, or open an 
   not by key validity at render time. Set it only if you want the traffic attributed to your own
   Google Cloud project.
 
-## 🔧 Updating for a new NetMonster release
+### I Love Crosswords (3 patches)
+
+All three are dex-only edits against 1.0.10 (versionCode 10, minSdk 32, targetSdk 37); the manifest
+and resource table are left stock.
+
+- **Remove ads** blocks every ad path: the app's "Monkey NetworkAdManager" (`z70`) interstitial and
+  rewarded loaders (`e()` / `f(String)` become `return-void`; the AdMob units are
+  `ca-app-pub-6764139555330277/8779443072` and `…/2349766090`), the UMP consent flow (`pn0.e/f`),
+  and the SGG "sggads" cross-promo picker (`bu0.a()` returns false, so the remote-config house ads
+  are never selected or shown). No ad request is made and the rewarded button stays disabled.
+- **Free ad rewards** forces `z70.d()` true (button always enabled) and replaces the rewarded-ad
+  show block in `wh2.run()` with a direct call to the game's real reward callback (`x23.b`), skipping
+  the ad video and the `RewardItem`. Each tap credits 25 tokens (currency 1) and 25 coins
+  (currency 0) and refreshes both HUD counters. Depends on *Remove ads*.
+- **Free coin & token packs** replaces the billing entry `cb.h(String)` with a direct call to the
+  purchase-success callback `cb.c(0, …)`. Every store pack button credits its pack instantly and
+  repeatedly through the game's own success path (sets `hadIAP`, updates balances, shows the success
+  dialog): coins 300 / 1,000 / 2,500 / 5,500 and tokens 100 / 250 / 500 / 1,500. No Play Billing
+  window opens.
+
+## 🔧 Updating for a new release
+
+### NetMonster
 
 R8 renames every class and method per release, so the patches match method *shape*, never obfuscated
 names. `scripts/validate_fingerprints.py` replays all patch predicates against an `apktool`
@@ -77,21 +113,31 @@ If each fingerprint finds exactly one candidate, add the new `AppTarget` to
 `UnlockPremiumPatch.kt` explain what each predicate anchors to and why. Fingerprint drift history
 (5.3 → 5.4 → 5.5) is recorded in those comments as worked examples.
 
+### I Love Crosswords
+
+The 1.0.10 patches use the R8-mapped `defpackage` class names for this exact build (`z70`, `pn0`,
+`bu0`, `x23`, `wh2`, `cb`, `s92`, `mw0`, `ca`, `xo1`, `yu0`, `zv0`); they are version-pinned by
+`AppTarget(version = "1.0.10", versionCode = 10)`. Method shapes are checked at patch time and each
+patch fails loudly if a class/method/instruction anchor is missing. For a new app release, re-derive
+the mapping and add a new `AppTarget` in `patches/src/main/kotlin/patches/sggmega/Compatibility.kt`.
+
 ## 🙏 Credits
 
 - **NetMonster** is made by [Michal Mroček](https://www.netmonster.cz). Premium sales fund development.
-- The unlock and license-bypass techniques for builds 4.0.4–5.3.1 were pioneered by
+- The NetMonster unlock and license-bypass techniques for builds 4.0.4–5.3.1 were pioneered by
   **proxma** ([totsiaW/proxma-patches](https://github.com/totsiaW/proxma-patches)), whose own
   notes credit **rushiranpise/morphe-patches** (GPL-3.0). The proxma repository publishes no
   license, so this bundle re-implements the *techniques* independently against Morphe patcher 2.6
   rather than copying its sources; the version-adapted code here is original.
+- **I Love Crosswords** is made by Second Gear Games. Its patch analysis and bytecode edits were
+  written by bourbon-agent from the 1.0.10 XAPK.
 - **MorpheApp** for the Manager, patcher, desktop tool and the
   [patches template](https://github.com/MorpheApp/morphe-patches-template) this repo is built on.
   See [NOTICE](NOTICE) for the Morphe branding terms.
-- **5.4.0 / 5.5.0 porting and field verification**: [bourbon-agent](https://github.com/bourbon-agent),
-  run against [embi](https://github.com/emberglazee)'s device.
+- **Porting, testing and field verification**: [bourbon-agent](https://github.com/bourbon-agent),
+  run against [embi](https://github.com/emberglazee)'s devices.
 
 ## 📜 License
 
-NetMonster Premium Patches are licensed under the [GNU General Public License v3.0](LICENSE)
+Bourbon Patches are licensed under the [GNU General Public License v3.0](LICENSE)
 with the Morphe branding restriction recorded in [NOTICE](NOTICE)
