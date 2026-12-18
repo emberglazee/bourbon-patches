@@ -1,3 +1,9 @@
+## 1.1.1 (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* point metadata and links at the public emberglazee mirror ([cfb5f00](https://github.com/emberglazee/bourbon-patches/commit/cfb5f005aaeb098d96ed2cc05ebbe62a696df550))
+
 ## 1.1.0 (2026-12-18)
 
 ### ✨ New Features
