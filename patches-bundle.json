@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-18T19:27:57",
-  "description": "## 1.1.1 (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* point metadata and links at the public emberglazee mirror ([cfb5f00](https://github.com/emberglazee/bourbon-patches/commit/cfb5f005aaeb098d96ed2cc05ebbe62a696df550))",
-  "download_url": "https://github.com/emberglazee/bourbon-patches/releases/download/v1.1.1/patches-1.1.1.mpp",
+  "created_at": "2026-12-18T23:41:34",
+  "description": "## 1.2.0 (2026-12-19)\n\n### ✨ New Features\n\n* skip already-patched anchors with a log line on re-patch and shorten patch descriptions ([7bc1e27](https://github.com/emberglazee/bourbon-patches/commit/7bc1e27268819ae08172198e2164d791714b616d))",
+  "download_url": "https://github.com/emberglazee/bourbon-patches/releases/download/v1.2.0/patches-1.2.0.mpp",
   "signature_download_url": "",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "public_key": "Qad/OJ9w+3L6+0UciuvaDMIxuNKScqao+kuAqBZf8/g="
 }
