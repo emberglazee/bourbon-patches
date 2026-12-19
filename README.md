@@ -1,6 +1,6 @@
 # 🧩 Bourbon Patches
 
-Community Morphe patch bundle for two Android apps:
+Community Morphe patch bundle for three Android apps:
 
 - **[NetMonster](https://www.netmonster.cz)** (`cz.mroczis.netmonster`) — unlocks NetMonster Premium
   (ad-free interface, unlimited band locking, real-time tower location, coverage databases and
@@ -10,9 +10,12 @@ Community Morphe patch bundle for two Android apps:
   interstitial + rewarded, UMP consent, SGG cross-promo house ads), turns the rewarded-ad button
   into an instant free coin + token grant, and rewires the coin/token pack purchase to credit the
   full pack instantly without Google Play Billing.
+- **SD Maid SE** (`eu.darken.sdmse`, GitHub FOSS build) — unlocks Pro features by forcing the local
+  FOSS entitlement state. No purchase or GitHub Sponsors flow is involved; Google Play builds use a
+  different entitlement path and are not supported.
 
-Unofficial community bundle; not affiliated with NetMonster, Adapty, or Second Gear Games. If these
-apps are useful to you, a purchase through Google Play funds their development.
+Unofficial community bundle; not affiliated with NetMonster, Adapty, Second Gear Games, or d4rken /
+SD Maid SE. If these apps are useful to you, a purchase through Google Play funds their development.
 
 ### How to use these patches
 
@@ -22,8 +25,9 @@ Click the button below, or manually add this repo URL to Morphe Manager: https:/
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
-Supported inputs are the stock Play packages: a NetMonster APK/split bundle (4.0.4–5.5.0) or the
-I Love Crosswords 1.0.10 XAPK/split bundle (Morphe merges splits before patching).
+Supported inputs are the stock release packages: a NetMonster APK/split bundle (4.0.4–5.5.0), the
+I Love Crosswords 1.0.10 XAPK/split bundle (Morphe merges splits before patching), or the official
+GitHub FOSS APK for SD Maid SE 2.3.0-rc0 (Google Play builds are not supported).
 
 ## 🩹 Patches list
 
@@ -62,7 +66,14 @@ See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation
 |---|---|
 | 1.0.10 (versionCode 10) | Patched with Morphe Desktop on the stock Play XAPK (all 3 patches apply, dex diff verified); the same bytecode edits were installed on device and field-tested — ads removed, instant rewards, free packs confirmed |
 
-Newer Play builds are only patchable once an `AppTarget` exists for their version; Manager
+### SD Maid SE (`eu.darken.sdmse`)
+
+| SD Maid SE version | Status |
+|---|---|
+| 2.3.0-rc0 (versionCode 20300000, GitHub FOSS APK) | Patched with Morphe Desktop: single `const/4` injection verified in `UpgradeRepoFoss$Info.<init>`, re-patch logs a skip and leaves the dex byte-identical |
+
+The patch is for the GitHub FOSS flavor only; Play APKs do not contain `UpgradeRepoFoss$Info` and
+are rejected with a clear error. Newer app builds are only patchable once an `AppTarget` exists for their version; Manager
 will recommend a supported version until then. See *Updating* below, or open an issue.
 
 ## 🧠 What the patches do
@@ -101,6 +112,17 @@ and resource table are left stock.
   dialog): coins 300 / 1,000 / 2,500 / 5,500 and tokens 100 / 250 / 500 / 1,500. No Play Billing
   window opens.
 
+### SD Maid SE (1 patch)
+
+- **Unlock Pro (SD Maid SE)** targets the FOSS build's local entitlement constructor:
+  `UpgradeRepoFoss$Info.<init>(Z, Instant, FossUpgrade$Type, Throwable)` stores its boolean
+  parameter straight into `final isPro`. Injecting `const/4 v1, 0x1` before that `iput-boolean`
+  forces every Info object to report Pro, which unlocks all UI gates (`isProForUi`) and backend
+  checks (`isProSettled`), including scheduling, history, custom rules and extra options. The
+  class and field names are app-owned (non-obfuscated), so the fingerprint pins the class, public
+  constructor and `IPUT_BOOLEAN isPro` write. The Google Play flavor (`UpgradeRepoGplay`) is a
+  different implementation and is not targeted.
+
 ### Re-patching an already patched APK
 
 Every patch checks its exact post-patch bytecode markers before editing. If the input APK already
@@ -135,6 +157,14 @@ The 1.0.10 patches use the R8-mapped `defpackage` class names for this exact bui
 patch fails loudly if a class/method/instruction anchor is missing. For a new app release, re-derive
 the mapping and add a new `AppTarget` in `patches/src/main/kotlin/patches/sggmega/Compatibility.kt`.
 
+### SD Maid SE
+
+The FOSS patch anchors on the non-obfuscated `eu.darken.sdmse.common.upgrade.core.UpgradeRepoFoss$Info`
+constructor and its `isPro` field write, so the fingerprint survives ordinary code changes; pin the
+new version by adding an `AppTarget` in `patches/src/main/kotlin/patches/sdmaidse/Compatibility.kt`.
+If the FOSS flavor ever restructures the entitlement record, the fingerprint fails loudly instead of
+patching the wrong instruction. Google Play builds use `UpgradeRepoGplay` and need a separate patch.
+
 ## 🙏 Credits
 
 - **NetMonster** is made by [Michal Mroček](https://www.netmonster.cz). Premium sales fund development.
@@ -145,6 +175,11 @@ the mapping and add a new `AppTarget` in `patches/src/main/kotlin/patches/sggmeg
   rather than copying its sources; the version-adapted code here is original.
 - **I Love Crosswords** is made by Second Gear Games. Its patch analysis and bytecode edits were
   written by bourbon-agent from the 1.0.10 XAPK.
+- **SD Maid SE** is made by [d4rken](https://github.com/d4rken-org/sdmaid-se) (GPLv3). Its FOSS
+  flavor uses an honor-based local upgrade state; the patch forces that local Pro boolean. Community
+  prior art: Paresh Maheshwari and Doom (rushiranpise) patched older **Google Play** releases via
+  `UpgradeRepoGplay`, while gggg-unit's independent bundle targets the FOSS constructor. This patch
+  is written independently against the 2.3.0-rc0 FOSS APK and adds the bundle's re-patch skip logic.
 - **MorpheApp** for the Manager, patcher, desktop tool and the
   [patches template](https://github.com/MorpheApp/morphe-patches-template) this repo is built on.
   See [NOTICE](NOTICE) for the Morphe branding terms.
