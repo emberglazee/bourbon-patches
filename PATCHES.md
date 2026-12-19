@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.2.0** (`main`) · **6 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.3.0** (`main`) · **7 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -25,5 +25,15 @@
 | **Bypass Play license check (NetMonster)** | Bypasses the Google Play license check on NetMonster 5.0.x. |
 | **Google Maps API key (NetMonster)** | Optional: sets your own Google Maps API key in the manifest.<br><sub>Options: Google Maps API key</sub> |
 | **Unlock premium (NetMonster)** | Unlocks NetMonster Premium without a subscription. |
+
+---
+
+## SD Maid SE (eu.darken.sdmse)
+
+**Supported versions:** `2.3.0-rc0`
+
+| Patch | Details |
+|---|---|
+| **Unlock Pro (SD Maid SE)** | Unlocks SD Maid SE Pro in the GitHub FOSS build. |
 
 ---

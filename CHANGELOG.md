@@ -1,3 +1,9 @@
+## 1.3.0 (2026-12-19)
+
+### ✨ New Features
+
+* add SD Maid SE (FOSS) Unlock Pro patch for 2.3.0-rc0 ([cbf37c3](https://github.com/emberglazee/bourbon-patches/commit/cbf37c346f9b44945156875ef02b786709615474))
+
 ## 1.2.0 (2026-12-19)
 
 ### ✨ New Features
