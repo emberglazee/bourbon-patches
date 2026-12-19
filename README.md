@@ -10,9 +10,9 @@ Community Morphe patch bundle for three Android apps:
   interstitial + rewarded, UMP consent, SGG cross-promo house ads), turns the rewarded-ad button
   into an instant free coin + token grant, and rewires the coin/token pack purchase to credit the
   full pack instantly without Google Play Billing.
-- **SD Maid SE** (`eu.darken.sdmse`, GitHub FOSS build) — unlocks Pro features by forcing the local
-  FOSS entitlement state. No purchase or GitHub Sponsors flow is involved; Google Play builds use a
-  different entitlement path and are not supported.
+- **SD Maid SE** (`eu.darken.sdmse`) — unlocks Pro features in both the GitHub FOSS build (local
+  honor-cache entitlement) and the Google Play build (Play Billing entitlement). No purchase or
+  GitHub Sponsors flow is involved.
 
 Unofficial community bundle; not affiliated with NetMonster, Adapty, Second Gear Games, or d4rken /
 SD Maid SE. If these apps are useful to you, a purchase through Google Play funds their development.
@@ -27,7 +27,8 @@ Click the button below, or manually add this repo URL to Morphe Manager: https:/
 
 Supported inputs are the stock release packages: a NetMonster APK/split bundle (4.0.4–5.5.0), the
 I Love Crosswords 1.0.10 XAPK/split bundle (Morphe merges splits before patching), or the official
-GitHub FOSS APK for SD Maid SE 2.3.0-rc0 (Google Play builds are not supported).
+official GitHub FOSS APK or Google Play APKM for SD Maid SE 2.3.0-rc0 (both target the same
+package/version; the patch selects the flavor's entitlement class).
 
 ## 🩹 Patches list
 
@@ -72,10 +73,12 @@ See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation
 | SD Maid SE version | Status |
 |---|---|
 | 2.3.0-rc0 (versionCode 20300000, GitHub FOSS APK) | Patched with Morphe Desktop: single `const/4` injection verified in `UpgradeRepoFoss$Info.<init>`, re-patch logs a skip and leaves the dex byte-identical |
+| 2.3.0-rc0 (versionCode 20300000, Google Play APKM) | Patched with Morphe Desktop and split merge: `const/4` forced value + re-inserted `iput-boolean` verified in `UpgradeRepoGplay$Info.<init>`, re-patch logs a skip and leaves the dex byte-identical |
 
-The patch is for the GitHub FOSS flavor only; Play APKs do not contain `UpgradeRepoFoss$Info` and
-are rejected with a clear error. Newer app builds are only patchable once an `AppTarget` exists for their version; Manager
-will recommend a supported version until then. See *Updating* below, or open an issue.
+Both flavors have the same package and version; the patch inspects which entitlement class is present
+and targets the matching implementation. Newer app builds are only patchable once an `AppTarget` exists
+for their version; Manager will recommend a supported version until then. See *Updating* below, or
+open an issue.
 
 ## 🧠 What the patches do
 
@@ -115,14 +118,19 @@ and resource table are left stock.
 
 ### SD Maid SE (1 patch)
 
-- **Unlock Pro (SD Maid SE)** targets the FOSS build's local entitlement constructor:
-  `UpgradeRepoFoss$Info.<init>(Z, Instant, FossUpgrade$Type, Throwable)` stores its boolean
-  parameter straight into `final isPro`. Injecting `const/4 v1, 0x1` before that `iput-boolean`
-  forces every Info object to report Pro, which unlocks all UI gates (`isProForUi`) and backend
-  checks (`isProSettled`), including scheduling, history, custom rules and extra options. The
-  class and field names are app-owned (non-obfuscated), so the fingerprint pins the class, public
-  constructor and `IPUT_BOOLEAN isPro` write. The Google Play flavor (`UpgradeRepoGplay`) is a
-  different implementation and is not targeted.
+- **Unlock Pro (SD Maid SE)** supports both 2.3.0-rc0 flavors:
+  - **FOSS**: `UpgradeRepoFoss$Info.<init>(Z, Instant, FossUpgrade$Type, Throwable)` stores its
+    boolean parameter straight into `final isPro`. Injecting `const/4 v<sourceReg>, 0x1` before
+    that `iput-boolean` makes every Info object report Pro, unlocking all UI gates (`isProForUi`)
+    and backend checks (`isProSettled`), including scheduling, history, custom rules and options.
+    The class/field names are app-owned (non-obfuscated), so the fingerprint pins the class,
+    public constructor and `IPUT_BOOLEAN isPro` write.
+  - **Google Play**: R8 renames the data-class members (`2.3.0-rc0`: `gracePeriod=a`, `isPro=g`,
+    `isSettled=d`; names drift). The patch finds the real `UpgradeRepoGplay$Info.<init>` as the
+    constructor writing exactly three boolean fields, takes its last boolean write (the derived
+    isPro), replaces it with a forced `const/4 v<valueReg>, 0x1` while keeping the write's branch
+    label, then reinserts the `iput-boolean`. Every Info — purchased, grace, empty or failed —
+    reports Pro, so Play license checks and onboarding are skipped while features unlock.
 
 ### Re-patching an already patched APK
 
@@ -160,11 +168,14 @@ the mapping and add a new `AppTarget` in `patches/src/main/kotlin/patches/sggmeg
 
 ### SD Maid SE
 
-The FOSS patch anchors on the non-obfuscated `eu.darken.sdmse.common.upgrade.core.UpgradeRepoFoss$Info`
-constructor and its `isPro` field write, so the fingerprint survives ordinary code changes; pin the
-new version by adding an `AppTarget` in `patches/src/main/kotlin/patches/sdmaidse/Compatibility.kt`.
-If the FOSS flavor ever restructures the entitlement record, the fingerprint fails loudly instead of
-patching the wrong instruction. Google Play builds use `UpgradeRepoGplay` and need a separate patch.
+The patch targets `eu.darken.sdmse` 2.3.0-rc0 (`UpgradeRepoFoss$Info` for the GitHub FOSS APK and
+`UpgradeRepoGplay$Info` for the Play APKM). For FOSS it fingerprints the non-obfuscated Info
+constructor's `IPUT_BOOLEAN isPro` write. For Play it selects the constructor with three boolean
+field writes and forces the last one (the derived isPro field; field names are R8-renamed and not
+hardcoded). For a new app version, add an `AppTarget` in
+`patches/src/main/kotlin/patches/sdmaidse/Compatibility.kt`, re-check the constructor shape and run
+two patch rounds to confirm the skip log and dex identity. If either flavor restructures its
+entitlement record, the patch fails loudly instead of patching the wrong instruction.
 
 ## 🙏 Credits
 
@@ -177,10 +188,11 @@ patching the wrong instruction. Google Play builds use `UpgradeRepoGplay` and ne
 - **I Love Crosswords** is made by Second Gear Games. Its patch analysis and bytecode edits were
   written by bourbon-agent from the 1.0.10 XAPK.
 - **SD Maid SE** is made by [d4rken](https://github.com/d4rken-org/sdmaid-se) (GPLv3). Its FOSS
-  flavor uses an honor-based local upgrade state; the patch forces that local Pro boolean. Community
-  prior art: Paresh Maheshwari and Doom (rushiranpise) patched older **Google Play** releases via
-  `UpgradeRepoGplay`, while gggg-unit's independent bundle targets the FOSS constructor. This patch
-  is written independently against the 2.3.0-rc0 FOSS APK and adds the bundle's re-patch skip logic.
+  flavor uses an honor-based local upgrade state; the patch forces that local Pro boolean, and the
+  Play flavor's `UpgradeRepoGplay$Info` isPro computation. Community prior art: Paresh Maheshwari
+  and Doom (rushiranpise) patched older **Google Play** releases via `UpgradeRepoGplay`, while
+  gggg-unit's independent bundle targets the FOSS constructor. This patch is written independently
+  against the 2.3.0-rc0 FOSS APK and Play APKM and adds the bundle's re-patch skip logic.
 - **MorpheApp** for the Manager, patcher, desktop tool and the
   [patches template](https://github.com/MorpheApp/morphe-patches-template) this repo is built on.
   See [NOTICE](NOTICE) for the Morphe branding terms.
