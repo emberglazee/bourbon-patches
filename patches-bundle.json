@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-18T23:41:34",
-  "description": "## 1.2.0 (2026-12-19)\n\n### ✨ New Features\n\n* skip already-patched anchors with a log line on re-patch and shorten patch descriptions ([7bc1e27](https://github.com/emberglazee/bourbon-patches/commit/7bc1e27268819ae08172198e2164d791714b616d))",
-  "download_url": "https://github.com/emberglazee/bourbon-patches/releases/download/v1.2.0/patches-1.2.0.mpp",
+  "created_at": "2026-12-19T00:05:52",
+  "description": "## 1.3.0 (2026-12-19)\n\n### ✨ New Features\n\n* add SD Maid SE (FOSS) Unlock Pro patch for 2.3.0-rc0 ([cbf37c3](https://github.com/emberglazee/bourbon-patches/commit/cbf37c346f9b44945156875ef02b786709615474))",
+  "download_url": "https://github.com/emberglazee/bourbon-patches/releases/download/v1.3.0/patches-1.3.0.mpp",
   "signature_download_url": "",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "public_key": "Qad/OJ9w+3L6+0UciuvaDMIxuNKScqao+kuAqBZf8/g="
 }
