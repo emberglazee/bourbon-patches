@@ -1,3 +1,9 @@
+## 1.4.0 (2026-12-19)
+
+### ✨ New Features
+
+* support SD Maid SE Google Play 2.3.0-rc0 alongside the FOSS build in Unlock Pro ([60728f1](https://github.com/emberglazee/bourbon-patches/commit/60728f1))
+
 ## 1.3.0 (2026-12-19)
 
 ### ✨ New Features

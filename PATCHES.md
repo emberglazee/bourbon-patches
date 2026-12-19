@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.0** (`main`) · **7 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.4.0** (`main`) · **7 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -34,6 +34,6 @@
 
 | Patch | Details |
 |---|---|
-| **Unlock Pro (SD Maid SE)** | Unlocks SD Maid SE Pro in the GitHub FOSS build. |
+| **Unlock Pro (SD Maid SE)** | Unlocks SD Maid SE Pro in both the GitHub FOSS and Google Play builds. |
 
 ---

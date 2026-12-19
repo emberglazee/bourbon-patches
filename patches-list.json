@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "patches": [
     {
       "name": "Bypass Play license check (NetMonster)",
@@ -234,7 +234,7 @@
     },
     {
       "name": "Unlock Pro (SD Maid SE)",
-      "description": "Unlocks SD Maid SE Pro in the GitHub FOSS build.",
+      "description": "Unlocks SD Maid SE Pro in both the GitHub FOSS and Google Play builds.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -242,7 +242,7 @@
           "packageName": "eu.darken.sdmse",
           "name": "SD Maid SE",
           "description": null,
-          "apkFileType": "APK_REQUIRED",
+          "apkFileType": "APK",
           "appIconColor": "#4CAF50",
           "signatures": [],
           "formFactor": "MOBILE",
