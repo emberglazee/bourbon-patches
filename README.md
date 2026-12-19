@@ -38,13 +38,14 @@ merges splits before patching).
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.4.0](https://github.com/emberglazee/bourbon-patches/releases/tag/v1.4.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**7 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.5.0](https://github.com/emberglazee/bourbon-patches/releases/tag/v1.5.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**8 patches** across **4 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | [**I Love Crosswords**](PATCHES.md#i-love-crosswords-comsggmega) | 3 | `1.0.10` | [`com.sgg.mega`](https://play.google.com/store/apps/details?id=com.sgg.mega) |
 | 2 | [**NetMonster**](PATCHES.md#netmonster-czmroczisnetmonster) | 3 | `4.0.4`, `5.0.0`, `5.0.1`, `experimental 5.3.1`, `5.4.0`, `5.5.0` | [`cz.mroczis.netmonster`](https://play.google.com/store/apps/details?id=cz.mroczis.netmonster) |
 | 3 | [**SD Maid SE**](PATCHES.md#sd-maid-se-eudarkensdmse) | 1 | `2.3.0-rc0` | [`eu.darken.sdmse`](https://play.google.com/store/apps/details?id=eu.darken.sdmse) |
+| 4 | [**Wplace**](PATCHES.md#wplace-livewplacetwa) | 1 | `1.0.33` | [`live.wplace.twa`](https://play.google.com/store/apps/details?id=live.wplace.twa) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally

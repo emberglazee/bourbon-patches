@@ -1,3 +1,9 @@
+## 1.5.0 (2026-12-19)
+
+### ✨ New Features
+
+* add Wplace (live.wplace.twa) install-source spoof patch for 1.0.33 ([9a0223e](https://github.com/emberglazee/bourbon-patches/commit/9a0223eec36f73f165b0e4c51808d7dce8effeee))
+
 ## 1.4.0 (2026-12-19)
 
 ### ✨ New Features

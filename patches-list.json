@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "patches": [
     {
       "name": "Bypass Play license check (NetMonster)",
@@ -225,6 +225,38 @@
               },
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Spoof install source (Wplace)",
+      "description": "Skips Wplace's startup \"get this app from Google Play\" check by reporting Google Play as the install source.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "live.wplace.twa",
+          "name": "Wplace",
+          "description": null,
+          "apkFileType": "XAPK",
+          "appIconColor": "#1C61E7",
+          "signatures": [],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.0.33",
+              "versionCodes": {
+                "ARM64_V8A": 33,
+                "ARMEABI_V7A": 33,
+                "X86_64": 33,
+                "X86": 33
+              },
+              "isExperimental": false,
+              "minSdk": 28,
               "description": null
             }
           ]
