@@ -1,6 +1,6 @@
 # 🧩 Bourbon Patches
 
-Community Morphe patch bundle for three Android apps:
+Community Morphe patch bundle for four Android apps:
 
 - **[NetMonster](https://www.netmonster.cz)** (`cz.mroczis.netmonster`) — unlocks NetMonster Premium
   (ad-free interface, unlimited band locking, real-time tower location, coverage databases and
@@ -13,9 +13,13 @@ Community Morphe patch bundle for three Android apps:
 - **SD Maid SE** (`eu.darken.sdmse`) — unlocks Pro features in both the GitHub FOSS build (local
   honor-cache entitlement) and the Google Play build (Play Billing entitlement). No purchase or
   GitHub Sponsors flow is involved.
+- **Wplace** (`live.wplace.twa`, the Trusted Web Activity for wplace.live) — spoofs Google Play as
+  the install source so the startup "get this app from Google Play" PairIP license check is skipped
+  and the patched build launches.
 
-Unofficial community bundle; not affiliated with NetMonster, Adapty, Second Gear Games, or d4rken /
-SD Maid SE. If these apps are useful to you, a purchase through Google Play funds their development.
+Unofficial community bundle; not affiliated with NetMonster, Adapty, Second Gear Games, d4rken /
+SD Maid SE, or Wplace. If these apps are useful to you, a purchase through Google Play funds their
+development.
 
 ### How to use these patches
 
@@ -26,9 +30,10 @@ Click the button below, or manually add this repo URL to Morphe Manager: https:/
 </a>
 
 Supported inputs are the stock release packages: a NetMonster APK/split bundle (4.0.4–5.5.0), the
-I Love Crosswords 1.0.10 XAPK/split bundle (Morphe merges splits before patching), or the official
-official GitHub FOSS APK or Google Play APKM for SD Maid SE 2.3.0-rc0 (both target the same
-package/version; the patch selects the flavor's entitlement class).
+I Love Crosswords 1.0.10 XAPK/split bundle (Morphe merges splits before patching), the official
+GitHub FOSS APK or Google Play APKM for SD Maid SE 2.3.0-rc0 (both target the same package/version;
+the patch selects the flavor's entitlement class), or the Wplace 1.0.33 XAPK/split bundle (Morphe
+merges splits before patching).
 
 ## 🩹 Patches list
 
@@ -79,6 +84,12 @@ Both flavors have the same package and version; the patch inspects which entitle
 and targets the matching implementation. Newer app builds are only patchable once an `AppTarget` exists
 for their version; Manager will recommend a supported version until then. See *Updating* below, or
 open an issue.
+
+### Wplace (`live.wplace.twa`)
+
+| Wplace version | Status |
+|---|---|
+| 1.0.33 (versionCode 33) | Patched with Morphe Desktop on the stock Play-signed APKPure XAPK: the single `const-string` replacement in PairIP `LicenseClient.performLocalInstallerCheck()` is verified, re-patch logs a skip and leaves the dex byte-identical |
 
 ## 🧠 What the patches do
 
@@ -132,6 +143,17 @@ and resource table are left stock.
     label, then reinserts the `iput-boolean`. Every Info — purchased, grace, empty or failed —
     reports Pro, so Play license checks and onboarding are skipped while features unlock.
 
+### Wplace (1 patch)
+
+- **Spoof install source (Wplace)** takes over PairIP's local installer check: the
+  `InstallSourceInfo.getInstallingPackageName()` result in
+  `LicenseClient.performLocalInstallerCheck()` is replaced with the constant `com.android.vending`
+  (one instruction, dex-only). The check then passes and the client enters its local-check-OK path,
+  so the full Play licensing service call, the Play Store paywall redirect ("To continue using this
+  app, get it on Google Play"), the error dialog and the delayed process exit are never reached.
+  The installer-source check runs only on Android 11+ (API 30+); below that PairIP always calls the
+  Play licensing service and this patch has no effect.
+
 ### Re-patching an already patched APK
 
 Every patch checks its exact post-patch bytecode markers before editing. If the input APK already
@@ -177,6 +199,14 @@ hardcoded). For a new app version, add an `AppTarget` in
 two patch rounds to confirm the skip log and dex identity. If either flavor restructures its
 entitlement record, the patch fails loudly instead of patching the wrong instruction.
 
+### Wplace
+
+The patch anchors on PairIP's un-obfuscated `com.pairip.licensecheck.LicenseClient` class: it finds
+`performLocalInstallerCheck()Z`, requires exactly one `InstallSourceInfo.getInstallingPackageName()`
+call and rewrites its `move-result-object` to `const-string v<reg>, "com.android.vending"`. For a new
+app release, add an `AppTarget` in `patches/src/main/kotlin/patches/wplace/Compatibility.kt`,
+re-check the anchor shape and run two patch rounds to confirm the skip log and dex identity.
+
 ## 🙏 Credits
 
 - **NetMonster** is made by [Michal Mroček](https://www.netmonster.cz). Premium sales fund development.
@@ -193,6 +223,11 @@ entitlement record, the patch fails loudly instead of patching the wrong instruc
   and Doom (rushiranpise) patched older **Google Play** releases via `UpgradeRepoGplay`, while
   gggg-unit's independent bundle targets the FOSS constructor. This patch is written independently
   against the 2.3.0-rc0 FOSS APK and Play APKM and adds the bundle's re-patch skip logic.
+- **Wplace** (`live.wplace.twa`) is the Trusted Web Activity wrapper for [wplace.live](https://wplace.live),
+  published on Google Play by WPLACE - PAINT THE WORLD LTDA. The install-source spoof is the
+  community-standard `InstallSourceInfo.getInstallingPackageName()` rewrite (Basil-AS ru-apps-patches
+  and AJcubes morphe-patches universal "Spoof install source" patches implement the same shape);
+  this patch is written independently against the 1.0.33 PairIP `LicenseClient` anchor.
 - **MorpheApp** for the Manager, patcher, desktop tool and the
   [patches template](https://github.com/MorpheApp/morphe-patches-template) this repo is built on.
   See [NOTICE](NOTICE) for the Morphe branding terms.
